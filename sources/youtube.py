@@ -4,6 +4,7 @@ YouTube 資料來源
 使用 YouTube 原生 RSS feed，無需 API key，完全免費
 """
 
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from typing import List
@@ -39,8 +40,12 @@ class YoutubeSource(BaseSource):
         """
         items = []
         
-        for channel_name, channel_id in config.YOUTUBE_CHANNELS.items():
+        for idx, (channel_name, channel_id) in enumerate(config.YOUTUBE_CHANNELS.items()):
             try:
+                # 請求間延遲（第一個不用等）
+                if idx > 0:
+                    time.sleep(config.RATE_LIMIT.get("between_requests", 0.3))
+                
                 channel_items = self._fetch_channel(
                     channel_name, channel_id, keywords, limit_per_channel
                 )

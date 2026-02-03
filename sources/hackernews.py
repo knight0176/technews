@@ -4,10 +4,12 @@ Hacker News 資料來源
 使用官方免費 API，無需申請 key
 """
 
+import time
 import requests
 from datetime import datetime
 from typing import List
 
+import config
 from .base import BaseSource, NewsItem, calculate_normalized_score
 
 # 熱門度門檻設定（原始 score，非標準化分數）
@@ -52,8 +54,12 @@ class HackernewsSource(BaseSource):
             response.raise_for_status()
             story_ids = response.json()[:limit]
             
-            for story_id in story_ids:
+            for i, story_id in enumerate(story_ids):
                 try:
+                    # 請求間延遲（第一個不用等）
+                    if i > 0:
+                        time.sleep(config.RATE_LIMIT.get("between_requests", 0.3))
+                    
                     # 取得文章詳情
                     detail_resp = self.session.get(
                         f"{self.API_BASE}/item/{story_id}.json", 

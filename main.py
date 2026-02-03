@@ -7,6 +7,7 @@ TechNews MVP - 主程式
 import sys
 import time
 import io
+import random
 from datetime import datetime
 
 # 修復 Windows 終端機 Unicode 輸出問題
@@ -33,7 +34,8 @@ def run_once(db: Database, sources: dict, notifier, keywords: list) -> int:
     
     print(f"\n[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] 開始抓取...")
     
-    for name, source in sources.items():
+    source_count = len(sources)
+    for idx, (name, source) in enumerate(sources.items()):
         print(f"\n  📡 正在抓取: {name}")
         try:
             items = source.fetch(keywords)
@@ -47,6 +49,14 @@ def run_once(db: Database, sources: dict, notifier, keywords: list) -> int:
             
         except Exception as e:
             print(f"     ✗ 錯誤: {e}")
+            # 錯誤後延遲
+            time.sleep(config.RATE_LIMIT.get("on_error", 2.0))
+        
+        # 來源之間的延遲（最後一個不用等）
+        if idx < source_count - 1:
+            delay = config.RATE_LIMIT.get("between_sources", 1.0)
+            delay += random.uniform(0, 0.5)  # 加入隨機性
+            time.sleep(delay)
     
     # 發送通知
     if all_new_items:
@@ -87,7 +97,8 @@ def run_daily(db: Database, sources: dict, keywords: list, send_email: bool = Fa
     print(f"\n[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] 🚀 開始每日報告抓取...")
     
     # 抓取所有來源
-    for name, source in sources.items():
+    source_count = len(sources)
+    for idx, (name, source) in enumerate(sources.items()):
         print(f"\n  📡 正在抓取: {name}")
         try:
             items = source.fetch(keywords)
@@ -102,6 +113,13 @@ def run_daily(db: Database, sources: dict, keywords: list, send_email: bool = Fa
             
         except Exception as e:
             print(f"     ✗ 錯誤: {e}")
+            time.sleep(config.RATE_LIMIT.get("on_error", 2.0))
+        
+        # 來源之間的延遲（最後一個不用等）
+        if idx < source_count - 1:
+            delay = config.RATE_LIMIT.get("between_sources", 1.0)
+            delay += random.uniform(0, 0.5)
+            time.sleep(delay)
     
     if not all_items:
         print("\n  ⚠ 沒有發現任何內容")

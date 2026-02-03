@@ -108,10 +108,17 @@ ENABLED_SOURCES = [
     "hackernews",    # Hacker News - 科技社群熱門話題
     "rss",           # RSS - TechCrunch, The Verge, Wired 等媒體
     "github",        # GitHub Trending - 熱門開源專案
-    "threads",       # Threads - Meta 社交平台
-    #"producthunt",   # Product Hunt - 新產品發布
+    # "threads",     # Threads - Meta 社交平台（暫停：ToS 風險）
+    # "producthunt", # Product Hunt - 新產品發布
     "arxiv",         # arXiv - AI 學術論文
-    "youtube",       # YouTube - AI 相關頻道（原生 RSS）
-    "instagram",     # Instagram - 透過 RSSHub picnob
-    "twitter",       # Twitter/X - 透過 RSSHub（實驗性）
+    "youtube",       # YouTube - AI 相關頻道（原生 RSS，官方支援）
+    # "instagram",   # Instagram - 透過 RSSHub picnob（暫停：ToS 風險）
+    # "twitter",     # Twitter/X - 透過 RSSHub（暫停：ToS 風險）
 ]
+
+# Rate Limiting 設定（秒）
+RATE_LIMIT = {
+    "between_sources": 1.0,      # 來源之間的延遲
+    "between_requests": 0.3,     # 同一來源內請求間的延遲
+    "on_error": 2.0,             # 發生錯誤後的延遲
+}
