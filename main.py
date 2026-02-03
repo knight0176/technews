@@ -106,10 +106,14 @@ def run_daily(db: Database, sources: dict, keywords: list, send_email: bool = Fa
             
             # 儲存並過濾重複
             new_items = db.save_items(items)
+            new_ids = {item.unique_id for item in new_items}
             print(f"     其中 {len(new_items)} 則為新內容")
             
-            # 收集所有項目（包含舊的，用於排序）
-            all_items.extend([item.to_dict() for item in items])
+            # 收集所有項目，標記是否為新內容
+            for item in items:
+                item_dict = item.to_dict()
+                item_dict["is_new"] = item.unique_id in new_ids
+                all_items.append(item_dict)
             
         except Exception as e:
             print(f"     ✗ 錯誤: {e}")

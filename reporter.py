@@ -4,8 +4,9 @@
 """
 
 import os
-from datetime import datetime
-from typing import List
+from datetime import datetime, timedelta
+from typing import List, Dict
+from dateutil import parser as date_parser
 
 import config
 from summarizer import get_summarizer
@@ -95,35 +96,47 @@ class DailyReporter:
                 lines.append(f"- **摘要**：{desc}")
             lines.append("")
         
-        # 完整列表（按來源分類，優先顯示 GitHub/Threads/HN）
+        # 完整列表（按時間分類）
         lines.append("## 📰 完整列表")
         lines.append("")
         
-        # 來源優先順序
-        source_priority = ["github", "threads", "hackernews"]
-        sorted_sources = []
-        for s in source_priority:
-            if s in by_source:
-                sorted_sources.append(s)
-        for s in by_source:
-            if s not in sorted_sources:
-                sorted_sources.append(s)
+        # 按時間分類
+        time_categories = self._categorize_by_time(items)
+        time_labels = ["7天內", "1個月內", "3個月內", "6個月內", "1年內"]
         
-        for source in sorted_sources:
-            source_items = by_source[source]
-            source_display = self._get_source_display_name(source)
-            lines.append(f"### {source_display}（{len(source_items)} 則）")
+        for label in time_labels:
+            category_items = time_categories.get(label, [])
+            
+            # 分界線
+            lines.append("═" * 50)
+            lines.append("")
+            lines.append(f"### 🗓️ {label}（{len(category_items)} 則）")
             lines.append("")
             
-            for item in source_items[:10]:  # 每個來源最多顯示 10 則
+            if not category_items:
+                lines.append("*無內容*")
+                lines.append("")
+                continue
+            
+            # 按熱度排序
+            category_items.sort(key=lambda x: x.get("hot_score", 0), reverse=True)
+            
+            for item in category_items:
                 title = item.get("title", "").replace("🔥 ", "").replace("📄 ", "")
                 url = item.get("url", "")
                 hot_score = item.get("hot_score", 0)
+                source = item.get("source", "unknown")
+                is_new = item.get("is_new", False)
                 
-                lines.append(f"- [{title}]({url}) `熱度:{hot_score}`")
+                # 解析並格式化發布時間
+                published = self._parse_published_at(item)
+                date_str = published.strftime("%m/%d")
+                
+                # 新內容標記
+                new_mark = "🆕 " if is_new else ""
+                
+                lines.append(f"- {new_mark}[{title}]({url}) `{date_str}` `熱度:{hot_score}` - {source}")
             
-            if len(source_items) > 10:
-                lines.append(f"- ... 還有 {len(source_items) - 10} 則")
             lines.append("")
         
         # 頁尾
@@ -141,12 +154,72 @@ class DailyReporter:
             "arxiv": "📄 arXiv 論文",
             "threads": "🔵 Threads",
             "producthunt": "🟢 Product Hunt",
+            "youtube": "🎬 YouTube",
         }
         
         if source.startswith("rss:"):
             return f"📰 {source.replace('rss:', '')}"
+        if source.startswith("youtube:"):
+            return f"🎬 {source.replace('youtube:', '')}"
         
         return mapping.get(source, f"📌 {source}")
+    
+    def _parse_published_at(self, item: dict) -> datetime:
+        """解析發布時間（統一轉為 naive datetime）"""
+        published = item.get("published_at")
+        if not published:
+            return datetime.now()
+        
+        if isinstance(published, datetime):
+            # 移除時區資訊，統一為 naive datetime
+            if published.tzinfo is not None:
+                return published.replace(tzinfo=None)
+            return published
+        
+        try:
+            parsed = date_parser.parse(published)
+            # 移除時區資訊
+            if parsed.tzinfo is not None:
+                return parsed.replace(tzinfo=None)
+            return parsed
+        except:
+            return datetime.now()
+    
+    def _categorize_by_time(self, items: List[dict]) -> Dict[str, List[dict]]:
+        """
+        按發布時間分類項目
+        
+        分類：7天內、1個月內、3個月內、6個月內、1年內
+        超過1年的不顯示
+        """
+        now = datetime.now()
+        
+        # 時間段定義（天數, 標籤）
+        time_ranges = [
+            (7, "7天內"),
+            (30, "1個月內"),
+            (90, "3個月內"),
+            (180, "6個月內"),
+            (365, "1年內"),
+        ]
+        
+        categories = {label: [] for _, label in time_ranges}
+        
+        for item in items:
+            published = self._parse_published_at(item)
+            days_ago = (now - published).days
+            
+            # 超過1年的不顯示
+            if days_ago > 365:
+                continue
+            
+            # 找到對應的時間段
+            for max_days, label in time_ranges:
+                if days_ago <= max_days:
+                    categories[label].append(item)
+                    break
+        
+        return categories
     
     def save_report(self, content: str) -> str:
         """
