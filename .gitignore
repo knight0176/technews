@@ -1,0 +1,5 @@
+.env
+nul
+/reports
+/__pycache__
+/sources/__pycache__
