@@ -52,6 +52,48 @@ THREADS_ACCOUNTS = [
     "huggingface",
 ]
 
+# YouTube 追蹤頻道（可擴充）
+YOUTUBE_CHANNELS = {
+    "OpenAI": "UCXZCJLdBC09xxGZ6gcdrc6A",
+    "Google DeepMind": "UCP7jMXSY2xbc3KCAE0MHQ-A",
+    "Two Minute Papers": "UCbfYPyITQ-7l4upoX8nvctg",
+    "Lex Fridman": "UCSHZKyawb77ixDdsGog4iWA",
+    "3Blue1Brown": "UCYO_jab_esuFRV4b17AJtAw",
+    "Andrej Karpathy": "UCXUPKJO5MZQN11PqgIvyuvQ",
+    # 以下頻道 ID 需確認後啟用
+    # "NVIDIA": "找到正確 ID 後填入",
+    # "Yannic Kilcher": "找到正確 ID 後填入",
+}
+
+# Instagram 追蹤帳號（透過 RSSHub picnob，可擴充）
+INSTAGRAM_ACCOUNTS = [
+    "openai",
+    "nvidia",
+    "googledeepmind",
+    "anthropic_ai",
+    "meta.ai",
+    "huggingface",
+]
+
+# Twitter 追蹤帳號（透過 RSSHub，實驗性，可擴充）
+TWITTER_ACCOUNTS = [
+    "OpenAI",
+    "AnthropicAI",
+    "GoogleAI",
+    "nvidia",
+    "huggingface",
+    "ylecun",
+    "karpathy",
+]
+
+# RSSHub 公開實例（依優先順序）
+RSSHUB_INSTANCES = [
+    "https://rsshub.app",
+    "https://rsshub.rssforever.com",
+    "https://rsshub.moeyy.xyz",
+    "https://rss.fatpandac.com",
+]
+
 # Email 通知設定（從 .env 讀取）
 EMAIL_CONFIG = {
     "smtp_server": os.getenv("EMAIL_SMTP_SERVER", "smtp.gmail.com"),
@@ -69,5 +111,7 @@ ENABLED_SOURCES = [
     "threads",       # Threads - Meta 社交平台
     #"producthunt",   # Product Hunt - 新產品發布
     "arxiv",         # arXiv - AI 學術論文
-    # "youtube",     # 需要 API key
+    "youtube",       # YouTube - AI 相關頻道（原生 RSS）
+    "instagram",     # Instagram - 透過 RSSHub picnob
+    "twitter",       # Twitter/X - 透過 RSSHub（實驗性）
 ]

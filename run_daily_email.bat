@@ -4,7 +4,7 @@ cd /d "%~dp0"
 
 echo.
 echo ========================================================
-echo            TechNews Daily Report + Email
+echo   TechNews Daily Report + Email (HN/RSS/GitHub/YouTube/IG/X)
 echo ========================================================
 echo.
 

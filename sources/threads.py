@@ -10,7 +10,7 @@ import re
 from datetime import datetime
 from typing import List, Optional
 
-from .base import BaseSource, NewsItem
+from .base import BaseSource, NewsItem, calculate_normalized_score
 
 
 class ThreadsSource(BaseSource):
@@ -150,10 +150,16 @@ class ThreadsSource(BaseSource):
                     if not text:
                         continue
                     
-                    # 計算熱門度
+                    # 計算標準化熱度
                     likes = thread.get("likes", 0)
                     replies = thread.get("replies", 0)
-                    hot_score = likes + replies * 3
+                    hot_score = calculate_normalized_score(
+                        primary_value=likes,
+                        secondary_value=replies,
+                        primary_weight=20.0,
+                        secondary_weight=15.0,
+                        base_score=15
+                    )
                     
                     # 建立唯一 ID
                     code = thread.get("code", "")

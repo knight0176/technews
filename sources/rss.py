@@ -145,5 +145,5 @@ class RssSource(BaseSource):
             author=feed_name,
             published_at=published_at,
             unique_id=unique_id,
-            hot_score=20,  # RSS 新聞給予固定分數
+            hot_score=35,  # RSS 新聞給予固定分數（標準化後）
         )

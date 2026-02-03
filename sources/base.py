@@ -4,10 +4,46 @@
 所有平台都必須繼承此類別並實作 fetch() 方法
 """
 
+import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
 from typing import List, Optional
+
+
+def calculate_normalized_score(
+    primary_value: int = 0,
+    secondary_value: int = 0,
+    primary_weight: float = 25.0,
+    secondary_weight: float = 15.0,
+    base_score: int = 10,
+    max_score: int = 150
+) -> int:
+    """
+    統一的熱度分數計算（對數縮放）
+    
+    讓不同來源的分數落在相近範圍（10~150）
+    
+    Args:
+        primary_value: 主要指標（如 views, score, stars）
+        secondary_value: 次要指標（如 likes, comments）
+        primary_weight: 主要指標權重
+        secondary_weight: 次要指標權重
+        base_score: 基礎分數
+        max_score: 最高分數上限
+        
+    Returns:
+        標準化後的熱度分數
+    """
+    score = base_score
+    
+    if primary_value > 0:
+        score += math.log10(primary_value + 1) * primary_weight
+    
+    if secondary_value > 0:
+        score += math.log10(secondary_value + 1) * secondary_weight
+    
+    return min(int(score), max_score)
 
 
 @dataclass

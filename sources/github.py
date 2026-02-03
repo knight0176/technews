@@ -9,7 +9,7 @@ import requests
 from datetime import datetime
 from typing import List
 
-from .base import BaseSource, NewsItem
+from .base import BaseSource, NewsItem, calculate_normalized_score
 
 # GitHub 不過濾關鍵字，因為 Trending 本身就是熱門專案
 SKIP_KEYWORD_FILTER = True
@@ -96,8 +96,13 @@ class GithubSource(BaseSource):
                     if today_match:
                         stars_today = int(today_match.group(1).replace(",", ""))
                     
-                    # 熱門度：用今日 stars，如果沒有就用總 stars 的百分比
-                    hot_score = stars_today if stars_today > 0 else (total_stars // 100)
+                    # 標準化熱度計算
+                    hot_score = calculate_normalized_score(
+                        primary_value=stars_today if stars_today > 0 else total_stars // 10,
+                        secondary_value=0,
+                        primary_weight=30.0,
+                        base_score=20
+                    )
                     
                     # 檢查相關性（可選，GitHub Trending 通常都是熱門專案）
                     text_to_check = f"{full_name} {description}"

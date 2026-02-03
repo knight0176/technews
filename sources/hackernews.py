@@ -8,10 +8,10 @@ import requests
 from datetime import datetime
 from typing import List
 
-from .base import BaseSource, NewsItem
+from .base import BaseSource, NewsItem, calculate_normalized_score
 
-# 熱門度門檻設定
-MIN_HOT_SCORE = 50
+# 熱門度門檻設定（原始 score，非標準化分數）
+MIN_RAW_SCORE = 30
 
 
 class HackernewsSource(BaseSource):
@@ -24,8 +24,14 @@ class HackernewsSource(BaseSource):
         self.session = requests.Session()
     
     def _calculate_hot_score(self, score: int, comments: int) -> int:
-        """計算熱門度分數：score + comments * 2"""
-        return score + comments * 2
+        """計算標準化熱度分數（對數縮放）"""
+        return calculate_normalized_score(
+            primary_value=score,
+            secondary_value=comments,
+            primary_weight=25.0,
+            secondary_weight=15.0,
+            base_score=10
+        )
     
     def fetch(self, keywords: List[str], limit: int = 50) -> List[NewsItem]:
         """
@@ -67,8 +73,8 @@ class HackernewsSource(BaseSource):
                     # 計算熱門度
                     hot_score = self._calculate_hot_score(score, comments)
                     
-                    # 過濾低熱門度內容
-                    if hot_score < MIN_HOT_SCORE:
+                    # 過濾低熱門度內容（用原始 score 判斷）
+                    if score < MIN_RAW_SCORE:
                         continue
                     
                     # 檢查是否與關鍵字相關

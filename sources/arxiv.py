@@ -100,7 +100,7 @@ class ArxivSource(BaseSource):
                         author=author,
                         published_at=published_at,
                         unique_id=f"arxiv_{arxiv_id.replace('/', '_')}",
-                        hot_score=10,  # 學術論文給予固定分數
+                        hot_score=30,  # 學術論文給予固定分數（標準化後）
                     )
                     items.append(item)
                     
